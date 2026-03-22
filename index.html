@@ -111,13 +111,11 @@
       transition: all 0.5s ease;
     }
 
-    /* Versión del logo para cuando está activo (aún más visible) */
     .logo-fondo.activo {
       opacity: 0.4;
       filter: blur(0.5px);
     }
 
-    /* Hacer que el logo de Los Años Locos sea más visible y blanco */
     .logo-fondo.derecha {
       filter: brightness(1.4) contrast(1.2) blur(1px);
     }
@@ -126,7 +124,6 @@
       filter: brightness(1.6) contrast(1.3) blur(0.5px);
     }
 
-    /* Logo de Parrillita también más visible */
     .logo-fondo.izquierda {
       filter: brightness(1.2) contrast(1.1) blur(1px);
     }
@@ -135,21 +132,18 @@
       filter: brightness(1.4) contrast(1.2) blur(0.5px);
     }
 
-    /* Lado izquierdo */
     .izquierda {
       left: 40px;
       top: 50%;
       transform: translateY(-50%);
     }
 
-    /* Lado derecho */
     .derecha {
       right: 40px;
       top: 50%;
       transform: translateY(-50%);
     }
 
-    /* Ocultar en pantallas pequeñas */
     @media (max-width: 1400px) {
       .logo-fondo {
         width: 500px;
@@ -163,7 +157,6 @@
       }
     }
 
-    /* Contenedor principal con borde neon */
     .container {
       max-width: 480px;
       margin: 0 auto;
@@ -176,9 +169,10 @@
       border-image-slice: 1;
       animation: borderGlow 3s infinite alternate;
       box-shadow: var(--neon-glow-soft);
-      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
       z-index: 1;
       transition: all 0.5s ease;
+      backdrop-filter: blur(5px); 
     }
 
     @keyframes borderGlow {
@@ -452,6 +446,7 @@
       color: var(--light);
       transition: var(--transition);
       font-family: inherit;
+      -webkit-backdrop-filter: blur(5px);
       backdrop-filter: blur(5px);
     }
 
@@ -492,6 +487,7 @@
       position: relative;
       overflow: hidden;
       animation: fadeInUp 0.5s ease-out;
+      -webkit-backdrop-filter: blur(5px);
       backdrop-filter: blur(5px);
       box-shadow: 0 0 10px rgba(157, 78, 221, 0.1);
       transition: all 0.5s ease;
@@ -534,8 +530,9 @@
       border: 1px solid var(--neon-primary);
       box-shadow: var(--shadow), 0 0 10px rgba(157, 78, 221, 0.2);
       animation: fadeInUp 0.5s ease-out;
-      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
       transition: all 0.5s ease;
+      backdrop-filter: blur(5px);
     }
 
     .summary-item {
@@ -579,8 +576,9 @@
       position: relative;
       overflow: hidden;
       animation: fadeInUp 0.5s ease-out;
-      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
       box-shadow: 0 0 15px rgba(157, 78, 221, 0.2);
+      backdrop-filter: blur(5px);
       transition: all 0.5s ease;
     }
 
@@ -777,7 +775,7 @@
 </head>
 <body>
 
-  <!-- LOGOS DE FONDO - MÁS GRANDES Y VISIBLES -->
+  <!-- LOGOS DE FONDO -->
   <img src="img/Logo Parrillita.png" alt="Logo Parrillita" class="logo-fondo izquierda" id="logo-parrillita">
   <img src="img/Logo Los Años Locos.png" alt="Logo Los Años Locos" class="logo-fondo derecha" id="logo-anoslocos">
 
@@ -815,7 +813,6 @@
         <label for="local-select">Local:</label>
         <select id="local-select" onchange="updateLocalInfo()">
           <option value="">Selecciona un local...</option>
-          <!-- Locales ordenados alfabéticamente A-Z -->
           <option value="Parrillita Alajuela Centro">Parrillita Alajuela Centro</option>
           <option value="Los años Locos Heredia">Los años Locos Heredia</option>
           <option value="Los años Locos San Joaquín">Los años Locos San Joaquín</option>
@@ -976,30 +973,23 @@
       const logoParrillita = document.getElementById('logo-parrillita');
       const logoAnosLocos = document.getElementById('logo-anoslocos');
       
-      // Remover clases de tema anteriores
       body.classList.remove('theme-parrillita', 'theme-anoslocos');
-      
-      // Resetear opacidad de logos
       logoParrillita.classList.remove('activo');
       logoAnosLocos.classList.remove('activo');
       
       if (local && local.toLowerCase().includes('parrillita')) {
-        // Activar tema Parrillita (amarillo)
         body.classList.add('theme-parrillita');
         logoParrillita.classList.add('activo');
       } else if (local && local.toLowerCase().includes('años locos')) {
-        // Activar tema Los Años Locos (azul)
         body.classList.add('theme-anoslocos');
         logoAnosLocos.classList.add('activo');
       }
     }
 
-    // Hacer los logos más visibles desde el principio
     function hacerLogosVisibles() {
       const logoParrillita = document.getElementById('logo-parrillita');
       const logoAnosLocos = document.getElementById('logo-anoslocos');
       
-      // Ambos logos visibles desde la primera pantalla
       logoParrillita.style.opacity = '0.25';
       logoAnosLocos.style.opacity = '0.25';
       logoAnosLocos.style.filter = 'brightness(1.4) contrast(1.2) blur(1px)';
@@ -1011,12 +1001,9 @@
       tipoSeleccionado = tipo;
       document.getElementById('step1').classList.add('hidden');
       document.getElementById('step2').classList.remove('hidden');
-      
-      // Mantener logos visibles en el paso 2
       hacerLogosVisibles();
     }
 
-    // Actualizar información del local seleccionado
     function updateLocalInfo() {
       const select = document.getElementById('local-select');
       const continueBtn = document.getElementById('continue-btn');
@@ -1024,14 +1011,10 @@
       if (select.value) {
         continueBtn.disabled = false;
         continueBtn.classList.remove('disabled');
-        
-        // Cambiar tema según el local seleccionado
         cambiarTemaPorLocal(select.value);
       } else {
         continueBtn.disabled = true;
         continueBtn.classList.add('disabled');
-        
-        // Si no hay local seleccionado, resetear a MORADO (tema por defecto)
         const body = document.body;
         const logoParrillita = document.getElementById('logo-parrillita');
         const logoAnosLocos = document.getElementById('logo-anoslocos');
@@ -1039,13 +1022,10 @@
         body.classList.remove('theme-parrillita', 'theme-anoslocos');
         logoParrillita.classList.remove('activo');
         logoAnosLocos.classList.remove('activo');
-        
-        // Mantener visibilidad base
         hacerLogosVisibles();
       }
     }
 
-    // 🔒 Fechas bloqueadas por local
     const fechasBloqueadas = {
       "Parrillita Alajuela Centro": [],
       "Los años Locos Heredia": [],
@@ -1058,20 +1038,6 @@
       "Parrillita Universidad Nacional": []
     };
 
-    // 🚫 Validar fechas bloqueadas según el local
-    document.getElementById('date').addEventListener('change', function () {
-      const fechaSeleccionada = this.value;
-      const local = localSeleccionado;
-
-      if (!local) return;
-
-      if (fechasBloqueadas[local]?.includes(fechaSeleccionada)) {
-        alert("❌ Esta fecha no está disponible para este local. Por favor elige otra.");
-        this.value = "";
-      }
-    });
-
-    // Proceder al formulario después de seleccionar local
     function proceedToForm() {
       const select = document.getElementById('local-select');
       
@@ -1081,43 +1047,31 @@
       }
       
       localSeleccionado = select.value;
-      
-      // Actualizar el texto en el paso 3
       document.getElementById('local-selected').textContent = localSeleccionado;
       
-      // Mostrar paso 3
       document.getElementById('step2').classList.add('hidden');
       document.getElementById('step3').classList.remove('hidden');
       
-      // Configurar fecha mínima como hoy
       const today = new Date().toISOString().split('T')[0];
       document.getElementById('date').setAttribute('min', today);
-      
-      // Configurar hora mínima y máxima
       document.getElementById('time').setAttribute('min', '10:00');
       document.getElementById('time').setAttribute('max', '22:00');
       
-      // Mantener logos visibles
       hacerLogosVisibles();
     }
 
-    // Paso 3: Volver al paso 2
     function backToStep2() {
       document.getElementById('step3').classList.add('hidden');
       document.getElementById('step2').classList.remove('hidden');
       
-      // Al volver, mantener el tema según el local seleccionado
       const select = document.getElementById('local-select');
       if (select.value) {
         cambiarTemaPorLocal(select.value);
       }
-      
       hacerLogosVisibles();
     }
 
-    // Paso 2: Volver al paso 1
     function backToStep1() {
-      // Resetear la selección del local
       document.getElementById('local-select').value = '';
       document.getElementById('continue-btn').disabled = true;
       document.getElementById('continue-btn').classList.add('disabled');
@@ -1125,7 +1079,6 @@
       document.getElementById('step2').classList.add('hidden');
       document.getElementById('step1').classList.remove('hidden');
       
-      // Resetear tema a MORADO (por defecto)
       const body = document.body;
       const logoParrillita = document.getElementById('logo-parrillita');
       const logoAnosLocos = document.getElementById('logo-anoslocos');
@@ -1133,12 +1086,9 @@
       body.classList.remove('theme-parrillita', 'theme-anoslocos');
       logoParrillita.classList.remove('activo');
       logoAnosLocos.classList.remove('activo');
-      
-      // Mantener logos visibles en primera pantalla
       hacerLogosVisibles();
     }
 
-    // Paso 4: Volver al paso 3
     function backToStep3() {
       document.getElementById('step4').classList.add('hidden');
       document.getElementById('step3').classList.remove('hidden');
@@ -1149,7 +1099,6 @@
     document.getElementById('reservation-form').addEventListener('submit', function(event) {
       event.preventDefault();
       
-      // Obtener los datos del formulario
       reservationData = {
         tipo: tipoSeleccionado,
         local: localSeleccionado,
@@ -1161,7 +1110,6 @@
         fechaCreacion: new Date().toLocaleString('es-ES')
       };
       
-      // Validar que todos los campos estén completos
       for (let key in reservationData) {
         if (!reservationData[key] && key !== 'fechaCreacion') {
           alert('Por favor, completa todos los campos del formulario.');
@@ -1169,40 +1117,41 @@
         }
       }
       
-      // Mostrar paso de carga
+      // Validar fecha bloqueada
+      if (fechasBloqueadas[localSeleccionado]?.includes(reservationData.fecha)) {
+        alert("❌ Esta fecha no está disponible para este local. Por favor elige otra.");
+        return;
+      }
+      
       document.getElementById('step3').classList.add('hidden');
       document.getElementById('step5').classList.remove('hidden');
       
-      // Generar PDF después de un pequeño delay para mostrar la animación
       setTimeout(() => {
         generatePDF();
       }, 500);
     });
 
-    // Generar PDF con los datos de la reserva
     function generatePDF() {
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF();
       
-      // Configurar nombre del archivo
       const nombreSinEspacios = reservationData.nombre.replace(/\s+/g, '_');
       const telefonoLimpio = reservationData.telefono.replace(/\s+/g, '');
       pdfFileName = `${nombreSinEspacios}_${telefonoLimpio}.pdf`;
       
-      // Configurar el documento - Usar colores según el tema
       const esParrillita = localSeleccionado && localSeleccionado.toLowerCase().includes('parrillita');
       const esAnosLocos = localSeleccionado && localSeleccionado.toLowerCase().includes('años locos');
       
       let colorPrimario, colorPrimarioLight;
       
       if (esParrillita) {
-        colorPrimario = [255, 215, 0]; // Amarillo
+        colorPrimario = [255, 215, 0];
         colorPrimarioLight = [255, 228, 77];
       } else if (esAnosLocos) {
-        colorPrimario = [67, 97, 238]; // Azul
+        colorPrimario = [67, 97, 238];
         colorPrimarioLight = [108, 140, 255];
       } else {
-        colorPrimario = [157, 78, 221]; // Morado por defecto
+        colorPrimario = [157, 78, 221];
         colorPrimarioLight = [199, 125, 255];
       }
       
@@ -1210,21 +1159,17 @@
       doc.setTextColor(colorPrimario[0], colorPrimario[1], colorPrimario[2]);
       doc.text('CONFIRMACIÓN DE RESERVA', 105, 20, { align: 'center' });
       
-      // Logo/Encabezado
       doc.setFontSize(12);
       doc.setTextColor(colorPrimarioLight[0], colorPrimarioLight[1], colorPrimarioLight[2]);
       doc.text('La Parrillita de Pepe', 105, 30, { align: 'center' });
       
-      // Línea separadora
       doc.setDrawColor(colorPrimario[0], colorPrimario[1], colorPrimario[2]);
       doc.setLineWidth(0.5);
       doc.line(20, 35, 190, 35);
       
-      // Información de la reserva
       doc.setFontSize(11);
       doc.setTextColor(0, 0, 0);
       
-      // Formatear fecha para mostrar
       const fecha = new Date(reservationData.fecha);
       const fechaFormateada = fecha.toLocaleDateString('es-ES', { 
         weekday: 'long', 
@@ -1233,7 +1178,6 @@
         day: 'numeric' 
       });
       
-      // Tabla de información
       const tableData = [
         ['Tipo de Reserva', reservationData.tipo],
         ['Local', reservationData.local],
@@ -1246,7 +1190,6 @@
         ['Número de Referencia', generarNumeroReferencia()]
       ];
       
-      // Usar autoTable para una tabla más profesional
       doc.autoTable({
         startY: 50,
         head: [['Detalle', 'Información']],
@@ -1254,7 +1197,7 @@
         theme: 'grid',
         headStyles: { 
           fillColor: [colorPrimario[0], colorPrimario[1], colorPrimario[2]], 
-          textColor: (esParrillita || esAnosLocos) ? [255, 255, 255] : [255, 255, 255]
+          textColor: [255, 255, 255]
         },
         styles: { fontSize: 10, cellPadding: 5 },
         columnStyles: { 
@@ -1264,10 +1207,8 @@
         margin: { left: 20, right: 20 }
       });
       
-      // Obtener la posición Y después de la tabla
       const finalY = doc.lastAutoTable.finalY + 15;
       
-      // Recordatorio importante
       doc.setFontSize(10);
       doc.setTextColor(colorPrimario[0], colorPrimario[1], colorPrimario[2]);
       doc.setFont(undefined, 'bold');
@@ -1279,29 +1220,21 @@
       const reminderText = 'Después de la hora acordada cuenta con 5 minutos de gracia, de no estar se procederá a eliminar la reserva.';
       doc.text(reminderText, 20, finalY + 8, { maxWidth: 170 });
       
-      // Información de contacto
       doc.setFontSize(8);
       doc.setTextColor(100, 100, 100);
       doc.text('Para consultas o modificaciones contactar al WhatsApp: 50661781454', 105, 280, { align: 'center' });
       
-      // Guardar PDF como blob
       pdfBlob = doc.output('blob');
       
-      // Mostrar resumen en el paso 4
       showReservationSummary();
-      
-      // Mostrar vista previa del PDF
       showPDFPreview();
       
-      // Mostrar nombre del archivo
       document.getElementById('pdf-filename').textContent = pdfFileName;
       
-      // Ir al paso 4
       document.getElementById('step5').classList.add('hidden');
       document.getElementById('step4').classList.remove('hidden');
     }
 
-    // Generar número de referencia único
     function generarNumeroReferencia() {
       const fecha = new Date();
       const timestamp = fecha.getTime().toString().slice(-6);
@@ -1309,7 +1242,6 @@
       return `RES-${timestamp}${random}`;
     }
 
-    // Mostrar vista previa del PDF
     function showPDFPreview() {
       const previewDiv = document.getElementById('pdf-preview-content');
       const esParrillita = reservationData.local && reservationData.local.toLowerCase().includes('parrillita');
@@ -1318,15 +1250,15 @@
       let colorBorde, colorTexto, colorFondo;
       
       if (esParrillita) {
-        colorBorde = '#ffd700'; // Amarillo
+        colorBorde = '#ffd700';
         colorTexto = '#ffd700';
         colorFondo = '#fff9e6';
       } else if (esAnosLocos) {
-        colorBorde = '#4361ee'; // Azul
+        colorBorde = '#4361ee';
         colorTexto = '#4361ee';
         colorFondo = '#e6ecff';
       } else {
-        colorBorde = '#9d4edd'; // Morado por defecto
+        colorBorde = '#9d4edd';
         colorTexto = '#9d4edd';
         colorFondo = '#f8f0ff';
       }
@@ -1360,11 +1292,9 @@
       `;
     }
 
-    // Mostrar resumen de la reserva
     function showReservationSummary() {
       const summaryDiv = document.getElementById('reservation-summary');
       
-      // Formatear fecha para mostrar
       const fecha = new Date(reservationData.fecha);
       const opcionesFecha = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
       const fechaFormateada = fecha.toLocaleDateString('es-ES', opcionesFecha);
@@ -1393,7 +1323,6 @@
       `;
     }
 
-    // Enviar PDF por WhatsApp
     function sendPDFToWhatsApp() {
       if (!pdfBlob) {
         alert('Error: No se ha generado el PDF. Por favor, intenta nuevamente.');
@@ -1404,18 +1333,15 @@
       
       const urlWhatsApp = `https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(mensajeInicial)}`;
       
-      const whatsappWindow = window.open(urlWhatsApp, '_blank');
+      window.open(urlWhatsApp, '_blank');
       
       downloadPDF();
       
       setTimeout(() => {
-        if (whatsappWindow && !whatsappWindow.closed) {
-          alert('✅ PDF generado con éxito\n\n📱 *Instrucciones para enviar:*\n1. El PDF se ha descargado a tu dispositivo\n2. En WhatsApp, adjunta el PDF manualmente\n3. Envía el archivo para completar tu reserva\n\n📄 *Nombre del archivo:* ' + pdfFileName);
-        }
+        alert('✅ PDF generado con éxito\n\n📱 *Instrucciones para enviar:*\n1. El PDF se ha descargado a tu dispositivo\n2. En WhatsApp, adjunta el PDF manualmente\n3. Envía el archivo para completar tu reserva\n\n📄 *Nombre del archivo:* ' + pdfFileName);
       }, 1000);
     }
 
-    // Descargar el PDF
     function downloadPDF() {
       const url = URL.createObjectURL(pdfBlob);
       const a = document.createElement('a');
@@ -1427,14 +1353,12 @@
       URL.revokeObjectURL(url);
     }
 
-    // Configurar fecha mínima al cargar la página y hacer logos visibles
+    // Configurar fecha mínima al cargar la página
     document.addEventListener('DOMContentLoaded', function() {
       const today = new Date().toISOString().split('T')[0];
       if (document.getElementById('date')) {
         document.getElementById('date').setAttribute('min', today);
       }
-      
-      // Hacer logos más visibles desde el inicio
       hacerLogosVisibles();
     });
   </script>
