@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0a0a">
+<title>Reservas · Parrillita y Los Años Locos</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js" defer></script>
+<style>
+:root{--ac:#9d4edd;--ac-l:#c77dff;--on:#fff;--bg:#0a0a0a;--card:#1a1a1a;--inp:#2a2a2a;--bd:#333;--bd2:#444;--tx:#fff;--mut:#ccc;--dim:#888;--glow:0 0 10px var(--ac)}
+.theme-parrillita{--ac:#ffd700;--ac-l:#ffe44d;--on:#0a0a0a}
+.theme-anoslocos{--ac:#4361ee;--ac-l:#6c8cff;--on:#fff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;line-height:1.5}
+.wrap{max-width:480px;margin:0 auto;min-height:100vh;background:var(--bg)}
+header{background:var(--card);border-bottom:1px solid var(--bd);padding:18px 20px;display:flex;align-items:center;gap:14px}
+.logos{display:flex;gap:10px;align-items:center;flex:none}
+.logos img{height:56px;width:auto;transition:opacity .3s}
+.logos img[hidden]{display:none}
+h1{font-size:24px;font-weight:700;text-shadow:0 0 12px var(--ac)}
+.sub{font-size:13px;color:var(--mut)}
+main{padding:18px 20px 28px;display:flex;flex-direction:column;gap:16px}
+label,.lab{display:block;font-size:12px;font-weight:600;color:var(--mut);margin-bottom:6px;letter-spacing:.04em}
+select,input{width:100%;height:48px;border:1px solid var(--bd2);border-radius:8px;background:var(--inp);color:var(--tx);padding:0 12px;font:500 15px inherit}
+select:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--ac-l);outline-offset:2px}
+.dias{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x proximity}
+.dia{flex:none;width:62px;height:62px;scroll-snap-align:start}
+.chip,.dia,.step{border:1px solid var(--bd2);border-radius:8px;background:var(--card);color:var(--tx);font:500 14px inherit;cursor:pointer}
+.dia{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px}
+.dia b{font-size:18px}
+.horas{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.chip{height:44px}
+[aria-pressed="true"]{background:var(--ac);color:var(--on);border-color:var(--ac);box-shadow:var(--glow);font-weight:600}
+button:disabled{color:var(--dim);border-style:dashed;cursor:not-allowed}
+.pers{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--bd2);border-radius:8px;height:56px;padding:0 8px 0 14px}
+.pers .ctl{display:flex;align-items:center;gap:6px}
+.step{width:44px;height:44px;border:0;background:var(--inp);font-size:20px;font-weight:600}
+.pv{min-width:92px;text-align:center;font-size:16px;font-weight:700}
+.cta{height:54px;border:0;border-radius:12px;background:var(--ac);color:var(--on);font:700 16px inherit;cursor:pointer;box-shadow:0 0 14px var(--ac);width:100%}
+.cta.sec{background:transparent;color:var(--tx);border:1px solid var(--bd2);box-shadow:none}
+.cta:disabled{box-shadow:none}
+.nota{font-size:12px;color:var(--mut);text-align:center}
+.err{color:#ff8a8a;font-size:13px;min-height:18px}
+dl{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:6px 16px}
+dl div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--bd)}
+dl div:last-child{border:0}
+dt{color:var(--mut);font-size:13px}dd{font-weight:600;text-align:right;overflow-wrap:anywhere}
+.aviso{background:var(--card);border-left:3px solid var(--ac);border-radius:8px;padding:12px 14px;font-size:13px;color:var(--mut)}
+.ok{border-color:#38b000;background:#10200a;color:#d8f5c8}
+footer{padding:0 20px 24px;text-align:center;font-size:11px;color:var(--dim)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logos">
+    <img id="logoP" src="img/logo-parrillita.png" alt="Logo Parrillita">
+    <img id="logoL" src="img/logo-anoslocos.png" alt="Logo Los Años Locos">
+  </div>
+  <div><div class="sub" id="marca">Parrillita · Los Años Locos</div><h1>Reserve su mesa</h1></div>
+</header>
+
+<main id="vistaForm">
+  <div><label for="local">LOCAL</label>
+    <select id="local"><option value="">Seleccione un local…</option></select></div>
+  <div><div class="lab" id="labFecha">FECHA</div><div class="dias" id="dias" role="group" aria-labelledby="labFecha"></div></div>
+  <div class="pers"><span>Personas</span><div class="ctl">
+    <button type="button" class="step" id="menos" aria-label="Menos personas">−</button>
+    <b class="pv" id="pv" aria-live="polite">4</b>
+    <button type="button" class="step" id="mas" aria-label="Más personas">+</button></div></div>
+  <div><div class="lab" id="labHora">HORA</div><div class="horas" id="horas" role="group" aria-labelledby="labHora"></div></div>
+  <div><label for="nombre">NOMBRE COMPLETO</label><input id="nombre" type="text" autocomplete="name" maxlength="80"></div>
+  <div><label for="tel">TELÉFONO (WHATSAPP)</label><input id="tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20"></div>
+  <p class="err" id="err" role="alert"></p>
+  <button type="button" class="cta" id="revisar">Revisar reserva</button>
+  <p class="nota">Tiene 5 minutos de gracia después de la hora acordada; de no estar, se eliminará la reserva.</p>
+</main>
+
+<main id="vistaResumen" hidden>
+  <h2 style="font-size:20px">Revise su reserva</h2>
+  <dl id="resumen"></dl>
+  <p class="aviso">Se descargará un PDF (<span id="nombrePdf"></span>) y se abrirá WhatsApp. Adjunte el PDF en la conversación y envíelo para completar su solicitud.</p>
+  <p class="aviso ok" id="hecho" hidden></p>
+  <button type="button" class="cta" id="enviar">Descargar PDF y abrir WhatsApp</button>
+  <button type="button" class="cta sec" id="editar">Editar reserva</button>
+</main>
+<footer>© La Parrillita de Pepe · Reservas oficiales · WhatsApp: 50661781454</footer>
+</div>
+
+<script>
+/* ===== CONFIGURACIÓN (lo que antes estaba repartido en el código) ===== */
+const WHATSAPP = '50661781454';
+const DIAS_VISIBLES = 14;
+const MAX_PERSONAS = 10;            // 11 = "Más de 10"
+const MARCAS = {
+  parrillita: { nombre: 'La Parrillita de Pepe', clase: 'theme-parrillita', logo: 'logoP', saludo: '🥩 *LA PARRILLITA DE PEPE* 🔥', horario: { abre: '11:30', cierra: '22:00', pasoMin: 30 }, rgb: [255,215,0], rgbL: [255,228,77] },
+  anoslocos:  { nombre: 'Los Años Locos',        clase: 'theme-anoslocos',  logo: 'logoL', saludo: '🎶 *LOS AÑOS LOCOS* 🎶', horario: { abre: '16:30', cierra: '23:00', pasoMin: 30 }, rgb: [67,97,238], rgbL: [108,140,255] }
+};
+const LOCALES = [
+  ['Los años Locos Heredia','anoslocos'], ['Los años Locos San Joaquín','anoslocos'],
+  ['Parrillita Alajuela Centro','parrillita'], ['Parrillita Barrio San Jose','parrillita'],
+  ['Parrillita Pirro','parrillita'], ['Parrillita Sabana','parrillita'],
+  ['Parrillita San Joaquin','parrillita'], ['Parrillita San Pedro','parrillita'],
+  ['Parrillita Universidad Nacional','parrillita']
+];
+const DIAS_BLOQUEADAS = { 'Los años Locos Heredia': ['Lunes'], 'Los años Locos San Joaquín': ['Lunes'] };
+
+const $ = (id) => document.getElementById(id);
+const pad = (n) => String(n).padStart(2, '0');
+const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const DIAS3 = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const s = { local: '', fecha: '', hora: '', personas: 4 };
+let pdfBlob = null, pdfNombre = '', datos = null;
+
+const marcaDe = (local) => { const f = LOCALES.find((l) => l[0] === local); return f ? MARCAS[f[1]] : null; };
+const bloqueada = (f) => (DIAS_BLOQUEADAS[s.local] || []).includes(f);
+const personasTxt = (n) => (n > MAX_PERSONAS ? `Más de ${MAX_PERSONAS}` : String(n));
+const fechaLarga = (f) => { const [a, m, d] = f.split('-').map(Number); const dt = new Date(Date.UTC(a, m-1, d)); return `${DIAS[dt.getUTCDay()]}, ${d} de ${MESES[m-1]} de ${a}`; };
+
+function llenarLocales() {
+  const sel = $('local');
+  Object.values(MARCAS).forEach((m) => {
+    const g = document.createElement('optgroup'); g.label = m.nombre;
+    LOCALES.filter((l) => MARCAS[l[1]] === m).forEach((l) => { const o = document.createElement('option'); o.value = l[0]; o.textContent = l[0]; g.appendChild(o); });
+    sel.appendChild(g);
+  });
+}
+
+function aplicarTema() {
+  const m = marcaDe(s.local);
+  document.body.className = m ? m.clase : '';
+  $('logoP').hidden = !!m && m !== MARCAS.parrillita;
+  $('logoL').hidden = !!m && m !== MARCAS.anoslocos;
+  $('marca').textContent = m ? m.nombre : 'Parrillita · Los Años Locos';
+}
+
+function dibujarDias() {
+  const cont = $('dias'); cont.textContent = '';
+  const hoy = new Date();
+  for (let i = 0; i < DIAS_VISIBLES; i++) {
+    const d = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + i);
+    const f = iso(d), b = document.createElement('button');
+    b.type = 'button'; b.className = 'dia'; b.dataset.f = f;
+    const cerrado = bloqueada(f);
+    b.disabled = cerrado;
+    b.setAttribute('aria-pressed', String(f === s.fecha && !cerrado));
+    const a = document.createElement('span'); a.textContent = i === 0 ? 'Hoy' : DIAS3[d.getDay()];
+    const n = document.createElement('b'); n.textContent = cerrado ? 'Cerrado' : d.getDate(); if (cerrado) n.style.fontSize = '11px';
+    b.append(a, n); cont.appendChild(b);
+  }
+  if (bloqueada(s.fecha)) s.fecha = '';
+}
+
+const h12 = (t) => { const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}:${pad(m)} ${h < 12 ? 'am' : 'pm'}`; };
+
+function dibujarHoras() {
+  const cont = $('horas'); cont.textContent = '';
+  const m = marcaDe(s.local);
+  $('labHora').textContent = m ? `HORA · DE ${h12(m.horario.abre)} A ${h12(m.horario.cierra)}` : 'HORA';
+  if (!m) {
+    const p = document.createElement('p'); p.className = 'nota'; p.style.gridColumn = '1 / -1';
+    p.textContent = 'Seleccione un local para ver los horarios disponibles.'; cont.appendChild(p); s.hora = ''; return;
+  }
+  const H = m.horario;
+  const [h0, m0] = H.abre.split(':').map(Number), [h1, m1] = H.cierra.split(':').map(Number);
+  const ahora = new Date(), esHoy = s.fecha === iso(ahora);
+  const limite = ahora.getHours() * 60 + ahora.getMinutes() + 30;
+  for (let t = h0 * 60 + m0; t <= h1 * 60 + m1; t += H.pasoMin) {
+    const txt = `${pad(Math.floor(t / 60))}:${pad(t % 60)}`;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.dataset.h = txt; b.textContent = txt;
+    b.disabled = esHoy && t < limite;
+    b.setAttribute('aria-pressed', String(txt === s.hora && !b.disabled));
+    cont.appendChild(b);
+  }
+  if (s.hora && !cont.querySelector(`[data-h="${s.hora}"]:not(:disabled)`)) s.hora = '';
+}
+
+function dibujarPersonas() { $('pv').textContent = personasTxt(s.personas); $('menos').disabled = s.personas <= 1; $('mas').disabled = s.personas > MAX_PERSONAS; }
+
+function validar() {
+  const nombre = $('nombre').value.trim(), tel = $('tel').value.replace(/\D/g, '');
+  if (!s.local) return 'Seleccione un local.';
+  if (!s.fecha) return 'Seleccione una fecha.';
+  if (!s.hora) return 'Seleccione una hora.';
+  if (nombre.length < 3) return 'Escriba su nombre completo.';
+  if (tel.length < 8) return 'Escriba un teléfono válido (mínimo 8 dígitos).';
+  return '';
+}
+
+function revisar() {
+  const e = validar(); $('err').textContent = e; if (e) return;
+  datos = { local: s.local, fecha: s.fecha, hora: s.hora, personas: s.personas, nombre: $('nombre').value.trim(), telefono: $('tel').value.trim(), creada: new Date().toLocaleString('es-CR') };
+  pdfNombre = `${datos.nombre.replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_|_$/g, '')}_${datos.telefono.replace(/\D/g, '')}.pdf`;
+  const filas = [['Local', datos.local], ['Fecha', fechaLarga(datos.fecha)], ['Hora', datos.hora], ['Personas', personasTxt(datos.personas)], ['Nombre', datos.nombre], ['Teléfono', datos.telefono]];
+  const dl = $('resumen'); dl.textContent = '';
+  filas.forEach(([k, v]) => { const d = document.createElement('div'), t = document.createElement('dt'), x = document.createElement('dd'); t.textContent = k; x.textContent = v; d.append(t, x); dl.appendChild(d); });
+  $('nombrePdf').textContent = pdfNombre; $('hecho').hidden = true;
+  $('vistaForm').hidden = true; $('vistaResumen').hidden = false; window.scrollTo(0, 0);
+}
+
+function referencia() { return `RES-${String(Date.now()).slice(-6)}${String(Math.floor(Math.random() * 1000)).padStart(3, '0')}`; }
+
+function generarPDF() {
+  const m = marcaDe(datos.local), c = m.rgb, cl = m.rgbL;
+  const doc = new window.jspdf.jsPDF();
+  doc.setFontSize(20); doc.setTextColor(...c); doc.text('CONFIRMACIÓN DE RESERVA', 105, 20, { align: 'center' });
+  doc.setFontSize(12); doc.setTextColor(...cl); doc.text(m.nombre, 105, 30, { align: 'center' });
+  doc.setDrawColor(...c); doc.setLineWidth(0.5); doc.line(20, 35, 190, 35);
+  doc.autoTable({
+    startY: 50, head: [['Detalle', 'Información']], theme: 'grid',
+    body: [['Local', datos.local], ['Fecha', fechaLarga(datos.fecha)], ['Hora', datos.hora], ['Número de Personas', personasTxt(datos.personas)],
+           ['Nombre', datos.nombre], ['Teléfono', datos.telefono], ['Fecha de Creación', datos.creada], ['Número de Referencia', referencia()]],
+    headStyles: { fillColor: c, textColor: [0, 0, 0] }, styles: { fontSize: 10, cellPadding: 5 },
+    columnStyles: { 0: { fontStyle: 'bold', cellWidth: 70 }, 1: { cellWidth: 100 } }, margin: { left: 20, right: 20 }
+  });
+  const y = doc.lastAutoTable.finalY + 15;
+  doc.setFontSize(10); doc.setFont(undefined, 'bold'); doc.setTextColor(0, 0, 0); doc.text('RECORDATORIO IMPORTANTE', 20, y);
+  doc.setFontSize(9); doc.setFont(undefined, 'normal');
+  doc.text('Después de la hora acordada cuenta con 5 minutos de gracia, de no estar se procederá a eliminar la reserva.', 20, y + 8, { maxWidth: 170 });
+  doc.setFontSize(8); doc.setTextColor(100, 100, 100);
+  doc.text(`Para consultas o modificaciones contactar al WhatsApp: ${WHATSAPP}`, 105, 280, { align: 'center' });
+  return doc.output('blob');
+}
+
+function descargar(blob, nombre) {
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+function enviar() {
+  const m = marcaDe(datos.local), [a, mo, d] = datos.fecha.split('-');
+  const msg = `${m.saludo}\n\n*SOLICITUD DE RESERVA*\n\n📋 *Resumen:*\n📍 *Local:* ${datos.local}\n📅 *Fecha:* ${d}/${mo}/${a}\n⏰ *Hora:* ${datos.hora}\n👥 *Personas:* ${personasTxt(datos.personas)}\n👤 *Nombre:* ${datos.nombre}\n\nPor favor, confirma mi reserva. Adjunto el comprobante PDF.`;
+  window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+  const hecho = $('hecho');
+  try {
+    pdfBlob = generarPDF(); descargar(pdfBlob, pdfNombre);
+    hecho.textContent = `PDF descargado: ${pdfNombre}. En WhatsApp, adjunte ese archivo y envíe el mensaje para completar su solicitud.`;
+  } catch (e) {
+    hecho.textContent = 'No se pudo generar el PDF (revise su conexión). Puede enviar la solicitud por WhatsApp sin adjunto.';
+  }
+  hecho.hidden = false;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  llenarLocales(); aplicarTema(); dibujarDias(); dibujarHoras(); dibujarPersonas();
+  $('local').addEventListener('change', (e) => { s.local = e.target.value; aplicarTema(); dibujarDias(); dibujarHoras(); });
+  $('dias').addEventListener('click', (e) => { const b = e.target.closest('.dia'); if (!b || b.disabled) return; s.fecha = b.dataset.f; dibujarDias(); dibujarHoras(); });
+  $('horas').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b || b.disabled) return; s.hora = b.dataset.h; dibujarHoras(); });
+  $('menos').addEventListener('click', () => { s.personas = Math.max(1, s.personas - 1); dibujarPersonas(); });
+  $('mas').addEventListener('click', () => { s.personas = Math.min(MAX_PERSONAS + 1, s.personas + 1); dibujarPersonas(); });
+  $('revisar').addEventListener('click', revisar);
+  $('enviar').addEventListener('click', enviar);
+  $('editar').addEventListener('click', () => { $('vistaResumen').hidden = true; $('vistaForm').hidden = false; });
+});
+</script>
+</body>
+</html>

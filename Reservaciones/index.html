@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Reservas | La Parrillita de Pepe</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Incluir jsPDF desde CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+
+  <style>
+    /* Variables CSS - Por defecto MORADO (Los Años Locos) */
+    :root {
+      --neon-primary: #9d4edd;
+      --neon-primary-light: #c77dff;
+      --neon-primary-dark: #7b2cbf;
+      --neon-secondary: #4361ee;
+      --neon-glow-color: #c77dff;
+      --primary: #9d4edd;
+      --primary-dark: #7b2cbf;
+      --primary-light: #c77dff;
+      --secondary: #5a189a;
+      --secondary-dark: #3c096c;
+      --success: #38b000;
+      --success-dark: #2d9100;
+      --warning: #ff9e00;
+      --warning-dark: #ff8500;
+      --dark: #0a0a0a;
+      --dark-card: #1a1a1a;
+      --dark-input: #2a2a2a;
+      --light: #ffffff;
+      --light-secondary: #cccccc;
+      --light-muted: #888888;
+      --border: #333333;
+      --border-light: #444444;
+      --neon-glow: 0 0 10px var(--neon-primary-light), 
+                   0 0 20px var(--neon-primary-light), 
+                   0 0 30px var(--neon-primary-light);
+      --neon-glow-soft: 0 0 5px var(--neon-primary-light),
+                        0 0 10px var(--neon-primary-light);
+      --shadow: 0 4px 12px rgba(157, 78, 221, 0.2);
+      --shadow-hover: 0 8px 20px rgba(157, 78, 221, 0.3);
+      --transition: all 0.3s ease;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    /* Variables para tema Parrillita (amarillo) */
+    .theme-parrillita {
+      --neon-primary: #ffd700;
+      --neon-primary-light: #ffe44d;
+      --neon-primary-dark: #e6c300;
+      --neon-glow-color: #ffd700;
+      --primary: #ffd700;
+      --primary-dark: #e6c300;
+      --primary-light: #ffe44d;
+      --secondary: #b8860b;
+      --secondary-dark: #8b6914;
+      --neon-glow: 0 0 10px #ffd700, 0 0 20px #ffe44d, 0 0 30px #ffd700;
+      --neon-glow-soft: 0 0 5px #ffd700, 0 0 10px #ffe44d;
+      --shadow: 0 4px 12px rgba(255, 215, 0, 0.2);
+      --shadow-hover: 0 8px 20px rgba(255, 215, 0, 0.3);
+    }
+
+    /* Variables para tema Los Años Locos (azul) */
+    .theme-anoslocos {
+      --neon-primary: #4361ee;
+      --neon-primary-light: #6c8cff;
+      --neon-primary-dark: #3046b3;
+      --neon-glow-color: #6c8cff;
+      --primary: #4361ee;
+      --primary-dark: #3046b3;
+      --primary-light: #6c8cff;
+      --secondary: #3a0ca3;
+      --secondary-dark: #2a0a7a;
+      --neon-glow: 0 0 10px #4361ee, 0 0 20px #6c8cff, 0 0 30px #4361ee;
+      --neon-glow-soft: 0 0 5px #4361ee, 0 0 10px #6c8cff;
+      --shadow: 0 4px 12px rgba(67, 97, 238, 0.2);
+      --shadow-hover: 0 8px 20px rgba(67, 97, 238, 0.3);
+    }
+
+    /* Reset y estilos base */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, var(--dark) 0%, #111111 100%);
+      color: var(--light);
+      min-height: 100vh;
+      margin: 0;
+      padding: 0;
+      line-height: 1.6;
+      position: relative;
+      overflow-x: hidden;
+      transition: var(--transition);
+    }
+
+    /* Logos de fondo - MÁS GRANDES Y VISIBLES */
+    .logo-fondo {
+      position: fixed;
+      width: 650px;
+      opacity: 0.25;
+      filter: blur(1px);
+      z-index: 0;
+      pointer-events: none;
+      transition: all 0.5s ease;
+    }
+
+    .logo-fondo.activo {
+      opacity: 0.4;
+      filter: blur(0.5px);
+    }
+
+    .logo-fondo.derecha {
+      filter: brightness(1.4) contrast(1.2) blur(1px);
+    }
+
+    .logo-fondo.derecha.activo {
+      filter: brightness(1.6) contrast(1.3) blur(0.5px);
+    }
+
+    .logo-fondo.izquierda {
+      filter: brightness(1.2) contrast(1.1) blur(1px);
+    }
+
+    .logo-fondo.izquierda.activo {
+      filter: brightness(1.4) contrast(1.2) blur(0.5px);
+    }
+
+    .izquierda {
+      left: 40px;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .derecha {
+      right: 40px;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    @media (max-width: 1400px) {
+      .logo-fondo {
+        width: 500px;
+        opacity: 0.2;
+      }
+    }
+
+    @media (max-width: 1200px) {
+      .logo-fondo {
+        display: none;
+      }
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 25px 20px;
+      position: relative;
+      min-height: 100vh;
+      background: rgba(10, 10, 10, 0.85);
+      border: 2px solid transparent;
+      border-image: linear-gradient(45deg, var(--neon-primary), var(--neon-secondary), var(--neon-primary), var(--neon-secondary));
+      border-image-slice: 1;
+      animation: borderGlow 3s infinite alternate;
+      box-shadow: var(--neon-glow-soft);
+      -webkit-backdrop-filter: blur(5px);
+      z-index: 1;
+      transition: all 0.5s ease;
+      backdrop-filter: blur(5px); 
+    }
+
+    @keyframes borderGlow {
+      0% {
+        box-shadow: var(--neon-glow-soft);
+        border-image-source: linear-gradient(45deg, var(--neon-primary), var(--neon-secondary), var(--neon-primary), var(--neon-secondary));
+      }
+      100% {
+        box-shadow: 0 0 15px var(--neon-primary-light),
+                    0 0 25px var(--neon-primary-light);
+        border-image-source: linear-gradient(45deg, var(--neon-secondary), var(--neon-primary), var(--neon-secondary), var(--neon-primary));
+      }
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      font-size: 32px;
+      font-weight: 800;
+      background: linear-gradient(45deg, var(--neon-primary), var(--neon-primary-light), var(--neon-secondary));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: 1px;
+      animation: fadeInUp 0.5s ease-out;
+      text-shadow: 0 0 10px rgba(157, 78, 221, 0.3);
+      position: relative;
+      padding: 10px 0;
+      transition: all 0.5s ease;
+    }
+
+    h1::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100px;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--neon-primary-light), transparent);
+      border-radius: 2px;
+      box-shadow: 0 0 10px var(--neon-primary-light);
+      transition: all 0.5s ease;
+    }
+
+    p {
+      text-align: center;
+      color: var(--light-secondary);
+      margin-bottom: 30px;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 18px 24px;
+      margin: 15px 0;
+      font-size: 17px;
+      font-weight: 700;
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      letter-spacing: 1px;
+      box-shadow: var(--shadow);
+      transform: translateY(0);
+      outline: none;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: var(--dark);
+      border: 2px solid var(--neon-primary);
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover), 0 0 15px var(--neon-primary-light);
+      border-color: var(--neon-primary-light);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: 0.5s;
+    }
+
+    .btn:hover::before {
+      left: 100%;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--neon-primary) 0%, var(--neon-primary-dark) 100%);
+      color: var(--dark);
+      border: 2px solid var(--neon-primary);
+      text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, var(--neon-primary-light) 0%, var(--neon-primary) 100%);
+      box-shadow: 0 8px 25px rgba(157, 78, 221, 0.4), 0 0 20px var(--neon-primary-light);
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, var(--secondary) 0%, var(--secondary-dark) 100%);
+      color: white;
+      border: 2px solid var(--secondary);
+    }
+
+    .btn-secondary:hover {
+      background: linear-gradient(135deg, #7b2cbf 0%, var(--secondary) 100%);
+      box-shadow: 0 8px 25px rgba(90, 24, 154, 0.4), 0 0 15px rgba(123, 44, 191, 0.5);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, var(--success) 0%, var(--success-dark) 100%);
+      color: white;
+      border: 2px solid var(--success);
+    }
+
+    .btn-success:hover {
+      background: linear-gradient(135deg, #4cc700 0%, var(--success) 100%);
+      box-shadow: 0 8px 25px rgba(56, 176, 0, 0.4), 0 0 15px rgba(56, 176, 0, 0.5);
+    }
+
+    .pulse {
+      animation: neonPulse 2s infinite;
+    }
+
+    @keyframes neonPulse {
+      0% {
+        box-shadow: 0 0 5px var(--neon-primary-light);
+      }
+      50% {
+        box-shadow: 0 0 20px var(--neon-primary-light), 0 0 30px var(--neon-primary-light);
+      }
+      100% {
+        box-shadow: 0 0 5px var(--neon-primary-light);
+      }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .step-indicator {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 40px;
+      position: relative;
+      gap: 10px;
+    }
+
+    .step-indicator::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 80%;
+      height: 2px;
+      background: linear-gradient(90deg, 
+        transparent, 
+        var(--neon-primary), 
+        var(--neon-primary-light), 
+        var(--neon-primary), 
+        transparent);
+      z-index: 1;
+      box-shadow: 0 0 5px var(--neon-primary-light);
+      transition: all 0.5s ease;
+    }
+
+    .step {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: var(--dark-card);
+      border: 3px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      color: var(--light-muted);
+      position: relative;
+      z-index: 2;
+      transition: var(--transition);
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .step.active {
+      background: linear-gradient(135deg, var(--neon-primary) 0%, var(--neon-primary-dark) 100%);
+      border-color: var(--neon-primary-light);
+      color: var(--dark);
+      box-shadow: var(--neon-glow-soft);
+      transform: scale(1.1);
+      animation: stepGlow 2s infinite alternate;
+    }
+
+    @keyframes stepGlow {
+      0% {
+        box-shadow: 0 0 5px var(--neon-primary-light);
+      }
+      100% {
+        box-shadow: 0 0 15px var(--neon-primary-light), 0 0 25px var(--neon-primary-light);
+      }
+    }
+
+    .step.completed {
+      background: linear-gradient(135deg, var(--success) 0%, var(--success-dark) 100%);
+      border-color: var(--success);
+      color: white;
+      box-shadow: 0 0 10px var(--success);
+    }
+
+    .form-group {
+      margin-bottom: 25px;
+      animation: fadeInUp 0.5s ease-out;
+      position: relative;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 12px;
+      color: var(--neon-primary-light);
+      font-weight: 600;
+      font-size: 16px;
+      text-shadow: 0 0 3px rgba(199, 125, 255, 0.3);
+      transition: all 0.5s ease;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 16px;
+      font-size: 16px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: rgba(42, 42, 42, 0.8);
+      color: var(--light);
+      transition: var(--transition);
+      font-family: inherit;
+      -webkit-backdrop-filter: blur(5px);
+      backdrop-filter: blur(5px);
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--neon-primary-light);
+      box-shadow: 0 0 0 3px rgba(157, 78, 221, 0.3), 0 0 10px var(--neon-primary-light);
+      background: rgba(50, 50, 50, 0.9);
+    }
+
+    input:read-only {
+      background: rgba(37, 37, 37, 0.8);
+      cursor: not-allowed;
+      opacity: 0.8;
+      border-color: var(--border);
+    }
+
+    select {
+      appearance: none;
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23c77dff'%3e%3cpath d='M7 10l5 5 5-5z'/%3e%3c/svg%3e");
+      background-repeat: no-repeat;
+      background-position: right 15px center;
+      background-size: 20px;
+      padding-right: 45px;
+      cursor: pointer;
+    }
+
+    select:hover {
+      border-color: var(--neon-primary);
+    }
+
+    .reminder {
+      background: linear-gradient(135deg, rgba(45, 45, 45, 0.8) 0%, rgba(37, 37, 37, 0.9) 100%);
+      border-left: 5px solid var(--neon-primary);
+      padding: 20px;
+      margin: 25px 0;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      position: relative;
+      overflow: hidden;
+      animation: fadeInUp 0.5s ease-out;
+      -webkit-backdrop-filter: blur(5px);
+      backdrop-filter: blur(5px);
+      box-shadow: 0 0 10px rgba(157, 78, 221, 0.1);
+      transition: all 0.5s ease;
+    }
+
+    .reminder::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(45deg, transparent 30%, rgba(157, 78, 221, 0.1) 100%);
+      pointer-events: none;
+    }
+
+    .reminder h3 {
+      margin-top: 0;
+      color: var(--neon-primary-light);
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-shadow: 0 0 5px rgba(199, 125, 255, 0.3);
+      transition: all 0.5s ease;
+    }
+
+    .reminder p {
+      text-align: left;
+      color: var(--light-secondary);
+      margin-bottom: 0;
+      font-size: 14px;
+    }
+
+    .summary {
+      background: linear-gradient(135deg, rgba(30, 30, 30, 0.9) 0%, rgba(34, 34, 34, 0.95) 100%);
+      border-radius: var(--radius);
+      padding: 25px;
+      margin: 25px 0;
+      border: 1px solid var(--neon-primary);
+      box-shadow: var(--shadow), 0 0 10px rgba(157, 78, 221, 0.2);
+      animation: fadeInUp 0.5s ease-out;
+      -webkit-backdrop-filter: blur(5px);
+      transition: all 0.5s ease;
+      backdrop-filter: blur(5px);
+    }
+
+    .summary-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid rgba(157, 78, 221, 0.2);
+    }
+
+    .summary-item:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .summary-label {
+      color: var(--neon-primary-light);
+      font-weight: 500;
+      font-size: 15px;
+      text-shadow: 0 0 3px rgba(199, 125, 255, 0.2);
+      transition: all 0.5s ease;
+    }
+
+    .summary-value {
+      font-weight: 600;
+      color: var(--light);
+      font-size: 16px;
+      text-align: right;
+      max-width: 60%;
+      word-break: break-word;
+    }
+
+    .pdf-preview {
+      background: linear-gradient(135deg, rgba(30, 30, 30, 0.9) 0%, rgba(34, 34, 34, 0.95) 100%);
+      border-radius: var(--radius);
+      padding: 25px;
+      margin: 25px 0;
+      border: 1px solid var(--neon-primary);
+      position: relative;
+      overflow: hidden;
+      animation: fadeInUp 0.5s ease-out;
+      -webkit-backdrop-filter: blur(5px);
+      box-shadow: 0 0 15px rgba(157, 78, 221, 0.2);
+      backdrop-filter: blur(5px);
+      transition: all 0.5s ease;
+    }
+
+    .pdf-preview::before {
+      content: '📄';
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      font-size: 40px;
+      opacity: 0.1;
+      transform: rotate(15deg);
+      color: var(--neon-primary-light);
+    }
+
+    .pdf-preview h3 {
+      color: var(--neon-primary-light);
+      margin-top: 0;
+      text-align: center;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-shadow: 0 0 5px rgba(199, 125, 255, 0.3);
+      transition: all 0.5s ease;
+    }
+
+    .pdf-info {
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: var(--radius-sm);
+      padding: 15px;
+      margin-top: 20px;
+      font-size: 14px;
+      color: var(--light-secondary);
+      border: 1px solid rgba(157, 78, 221, 0.2);
+    }
+
+    .pdf-info p {
+      text-align: left;
+      margin-bottom: 10px;
+    }
+
+    .pdf-info p:last-child {
+      margin-bottom: 0;
+    }
+
+    .loading {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 30px;
+      text-align: center;
+      animation: fadeInUp 0.5s ease-out;
+    }
+
+    .spinner {
+      border: 4px solid rgba(255, 255, 255, 0.1);
+      border-left-color: var(--neon-primary-light);
+      border-radius: 50%;
+      width: 60px;
+      height: 60px;
+      animation: spin 1s linear infinite;
+      margin-bottom: 30px;
+      box-shadow: 0 0 20px rgba(157, 78, 221, 0.3);
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading h3 {
+      color: var(--neon-primary-light);
+      margin-bottom: 15px;
+      font-size: 22px;
+      text-shadow: 0 0 5px rgba(199, 125, 255, 0.3);
+    }
+
+    .loading p {
+      color: var(--light-secondary);
+      max-width: 300px;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 14px;
+      color: var(--light-muted);
+      margin-top: 50px;
+      padding-top: 20px;
+      border-top: 1px solid var(--neon-primary);
+      line-height: 1.5;
+      animation: fadeInUp 0.5s ease-out;
+      position: relative;
+      transition: all 0.5s ease;
+    }
+
+    footer::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--neon-primary-light), transparent);
+      border-radius: 1px;
+      box-shadow: 0 0 5px var(--neon-primary-light);
+      transition: all 0.5s ease;
+    }
+
+    .btn-icon {
+      font-size: 20px;
+      transition: transform 0.3s ease;
+    }
+
+    .btn:hover .btn-icon {
+      transform: scale(1.2);
+    }
+
+    #local-selected {
+      color: var(--neon-primary-light);
+      font-weight: 700;
+      text-shadow: 0 0 10px var(--neon-primary-light);
+      animation: textGlow 2s infinite alternate;
+      display: inline-block;
+      padding: 5px 10px;
+      background: rgba(157, 78, 221, 0.1);
+      border-radius: 5px;
+      border: 1px solid var(--neon-primary);
+      transition: all 0.5s ease;
+    }
+
+    @keyframes textGlow {
+      0% {
+        text-shadow: 0 0 5px var(--neon-primary-light);
+        box-shadow: 0 0 5px var(--neon-primary-light);
+      }
+      100% {
+        text-shadow: 0 0 15px var(--neon-primary-light), 0 0 25px var(--neon-primary-light);
+        box-shadow: 0 0 10px var(--neon-primary-light);
+      }
+    }
+
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--dark);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, var(--neon-primary), var(--neon-primary-dark));
+      border-radius: 5px;
+      box-shadow: 0 0 5px var(--neon-primary-light);
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, var(--neon-primary-light), var(--neon-primary));
+      box-shadow: 0 0 10px var(--neon-primary-light);
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 20px 15px;
+        margin: 10px;
+        border-width: 1px;
+      }
+
+      h1 {
+        font-size: 26px;
+      }
+
+      .btn {
+        padding: 16px 20px;
+        font-size: 16px;
+      }
+
+      .step {
+        width: 40px;
+        height: 40px;
+        font-size: 16px;
+      }
+
+      .summary, .pdf-preview, .reminder {
+        padding: 20px;
+      }
+    }
+
+    .fade-in {
+      animation: fadeInUp 0.5s ease-out;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGOS DE FONDO -->
+  <img src="img/Logo Parrillita.png" alt="Logo Parrillita" class="logo-fondo izquierda" id="logo-parrillita">
+  <img src="img/Logo Los Años Locos.png" alt="Logo Los Años Locos" class="logo-fondo derecha" id="logo-anoslocos">
+
+  <div class="container">
+
+    <!-- Paso 1 - Tipo de reserva -->
+    <div id="step1" class="fade-in">
+      <div class="step-indicator">
+        <div class="step active">1</div>
+        <div class="step">2</div>
+        <div class="step">3</div>
+      </div>
+
+      <h1>RESERVAS</h1>
+      <p>Selecciona el tipo de reserva que deseas realizar</p>
+
+      <button class="btn btn-primary pulse" onclick="selectTipo('Restaurante')">
+        <span class="btn-icon">🍽</span>
+        Haz Tu Reserva
+      </button>
+    </div>
+
+    <!-- Paso 2 - Selección de local -->
+    <div id="step2" class="hidden">
+      <div class="step-indicator">
+        <div class="step completed">1</div>
+        <div class="step active">2</div>
+        <div class="step">3</div>
+      </div>
+
+      <h1>SELECCIÓN DE LOCAL</h1>
+      <p>Elige uno de nuestros locales disponibles</p>
+
+      <div class="form-group">
+        <label for="local-select">Local:</label>
+        <select id="local-select" onchange="updateLocalInfo()">
+          <option value="">Selecciona un local...</option>
+          <option value="Parrillita Alajuela Centro">Parrillita Alajuela Centro</option>
+          <option value="Los años Locos Heredia">Los años Locos Heredia</option>
+          <option value="Los años Locos San Joaquín">Los años Locos San Joaquín</option>
+          <option value="Parrillita Barrio San Jose">Parrillita Barrio San Jose</option>
+          <option value="Parrillita Pirro">Parrillita Pirro</option>
+          <option value="Parrillita Sabana">Parrillita Sabana</option>
+          <option value="Parrillita San Joaquin">Parrillita San Joaquin</option>
+          <option value="Parrillita San Pedro">Parrillita San Pedro</option>
+          <option value="Parrillita Universidad Nacional">Parrillita Universidad Nacional</option>
+        </select>
+      </div>
+
+      <button class="btn btn-secondary" onclick="backToStep1()">
+        <span class="btn-icon">⬅</span>
+        Volver
+      </button>
+      <button class="btn btn-primary" onclick="proceedToForm()" id="continue-btn" disabled>
+        <span class="btn-icon">→</span>
+        Continuar
+      </button>
+    </div>
+
+    <!-- Paso 3 - Formulario de reserva -->
+    <div id="step3" class="hidden">
+      <div class="step-indicator">
+        <div class="step completed">1</div>
+        <div class="step completed">2</div>
+        <div class="step active">3</div>
+      </div>
+
+      <h1>COMPLETA TU RESERVA</h1>
+      <p>Local: <span id="local-selected"></span></p>
+
+      <form id="reservation-form">
+
+        <div class="form-group">
+          <label for="date">Fecha:</label>
+          <input type="date" id="date" required>
+        </div>
+
+        <div class="form-group">
+          <label for="time">Hora:</label>
+          <input type="time" id="time" required>
+        </div>
+
+        <div class="form-group">
+          <label for="people">Número de personas:</label>
+          <select id="people" required>
+            <option value="">Selecciona...</option>
+            <option value="1">1 persona</option>
+            <option value="2">2 personas</option>
+            <option value="3">3 personas</option>
+            <option value="4">4 personas</option>
+            <option value="5">5 personas</option>
+            <option value="6">6 personas</option>
+            <option value="7">7 personas</option>
+            <option value="8">8 personas</option>
+            <option value="9">9 personas</option>
+            <option value="10">10 personas</option>
+            <option value="11">Más de 10 personas</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="name">Nombre completo:</label>
+          <input type="text" id="name" required>
+        </div>
+
+        <div class="form-group">
+          <label for="phone">Número de teléfono:</label>
+          <input type="tel" id="phone" required>
+        </div>
+
+        <div class="reminder">
+          <h3>⚠️ Importante</h3>
+          <p>Recordar que después de la hora acordada cuenta con 5 minutos de gracia, de no estar se procederá a eliminar la reserva.</p>
+        </div>
+
+        <button type="button" class="btn btn-secondary" onclick="backToStep2()">
+          <span class="btn-icon">⬅</span>
+          Volver
+        </button>
+        <button type="submit" class="btn btn-primary">
+          <span class="btn-icon">📄</span>
+          Generar PDF
+        </button>
+      </form>
+    </div>
+
+    <!-- Paso 4 - Vista previa del PDF -->
+    <div id="step4" class="hidden">
+      <div class="step-indicator">
+        <div class="step completed">1</div>
+        <div class="step completed">2</div>
+        <div class="step completed">3</div>
+      </div>
+
+      <h1>PDF GENERADO</h1>
+      <p>Revisa tu reserva antes de enviar</p>
+
+      <div class="summary" id="reservation-summary">
+        <!-- Los detalles se llenarán con JavaScript -->
+      </div>
+
+      <div class="pdf-preview">
+        <h3>📄 Vista Previa del PDF</h3>
+        <div id="pdf-preview-content">
+          <!-- Vista previa del PDF se generará aquí -->
+        </div>
+        <div class="pdf-info">
+          <p><strong>Nombre del archivo:</strong> <span id="pdf-filename"></span></p>
+          <p>El PDF se generará con el formato: <code>Nombre_Teléfono.pdf</code> para fácil búsqueda en WhatsApp.</p>
+        </div>
+      </div>
+
+      <div class="reminder">
+        <h3>⚠️ Recordatorio</h3>
+        <p>Después de la hora acordada cuenta con 5 minutos de gracia, de no estar se procederá a eliminar la reserva.</p>
+      </div>
+
+      <button class="btn btn-secondary" onclick="backToStep3()">
+        <span class="btn-icon">✏️</span>
+        Editar reserva
+      </button>
+      <button class="btn btn-success" onclick="sendPDFToWhatsApp()">
+        <span class="btn-icon">📤</span>
+        Enviar PDF por WhatsApp
+      </button>
+    </div>
+
+    <!-- Paso 5 - Carga y confirmación -->
+    <div id="step5" class="hidden">
+      <div class="loading">
+        <div class="spinner"></div>
+        <h3>Generando PDF...</h3>
+        <p>Tu archivo se está preparando para enviar.</p>
+      </div>
+    </div>
+
+    <footer>
+      © La Parrillita de Pepe · Reservas oficiales · WhatsApp: 50661781454
+    </footer>
+
+  </div>
+
+  <script>
+    // Variables globales para almacenar los datos de la reserva
+    let tipoSeleccionado = '';
+    let localSeleccionado = '';
+    const numeroWhatsApp = '50661781454';
+    let reservationData = {};
+    let pdfBlob = null;
+    let pdfFileName = '';
+
+    // Función para cambiar el tema según el local seleccionado
+    function cambiarTemaPorLocal(local) {
+      const body = document.body;
+      const logoParrillita = document.getElementById('logo-parrillita');
+      const logoAnosLocos = document.getElementById('logo-anoslocos');
+      
+      // Remover clases de tema anteriores
+      body.classList.remove('theme-parrillita', 'theme-anoslocos');
+      
+      // Resetear opacidad de logos
+      logoParrillita.classList.remove('activo');
+      logoAnosLocos.classList.remove('activo');
+
+      if (local && local.toLowerCase().includes('parrillita')) {
+        body.classList.add('theme-parrillita');
+        logoParrillita.classList.add('activo');
+      } else if (local && local.toLowerCase().includes('años locos')) {
+        body.classList.add('theme-anoslocos');
+        logoAnosLocos.classList.add('activo');
+      }
+    }
+
+    function hacerLogosVisibles() {
+      const logoParrillita = document.getElementById('logo-parrillita');
+      const logoAnosLocos = document.getElementById('logo-anoslocos');
+      
+      // Ambos logos visibles desde la primera pantalla
+      logoParrillita.style.opacity = '0.25';
+      logoAnosLocos.style.opacity = '0.25';
+      logoAnosLocos.style.filter = 'brightness(1.4) contrast(1.2) blur(1px)';
+      logoParrillita.style.filter = 'brightness(1.2) contrast(1.1) blur(1px)';
+    }
+
+    // Paso 1: Seleccionar tipo de reserva
+    function selectTipo(tipo) {
+      tipoSeleccionado = tipo;
+      document.getElementById('step1').classList.add('hidden');
+      document.getElementById('step2').classList.remove('hidden');
+      
+      // Mantener logos visibles en el paso 2
+      hacerLogosVisibles();
+    }
+
+    function updateLocalInfo() {
+      const select = document.getElementById('local-select');
+      const continueBtn = document.getElementById('continue-btn');
+
+      if (select.value) {
+        continueBtn.disabled = false;
+        continueBtn.classList.remove('disabled');
+        
+        // Cambiar tema según el local seleccionado
+        cambiarTemaPorLocal(select.value);
+      } else {
+        continueBtn.disabled = true;
+        continueBtn.classList.add('disabled');
+        
+        // Si no hay local seleccionado, resetear a MORADO (tema por defecto)
+        const body = document.body;
+        const logoParrillita = document.getElementById('logo-parrillita');
+        const logoAnosLocos = document.getElementById('logo-anoslocos');
+
+        body.classList.remove('theme-parrillita', 'theme-anoslocos');
+        logoParrillita.classList.remove('activo');
+        logoAnosLocos.classList.remove('activo');
+        
+        // Mantener visibilidad base
+        hacerLogosVisibles();
+      }
+    }
+
+    const fechasBloqueadas = {
+      "Parrillita Alajuela Centro": [],
+      "Los años Locos Heredia": [],
+      "Los años Locos San Joaquín": [],
+      "Parrillita Barrio San Jose": [],
+      "Parrillita Pirro": [],
+      "Parrillita Sabana": [],
+      "Parrillita San Joaquin": [],
+      "Parrillita San Pedro": ["2026-02-14"],
+      "Parrillita Universidad Nacional": []
+    };
+
+    function proceedToForm() {
+      const select = document.getElementById('local-select');
+
+      if (!select.value) {
+        alert('Por favor, selecciona un local.');
+        return;
+      }
+
+      localSeleccionado = select.value;
+      
+      // Actualizar el texto en el paso 3
+      document.getElementById('local-selected').textContent = localSeleccionado;
+      
+      // Mostrar paso 3
+      document.getElementById('step2').classList.add('hidden');
+      document.getElementById('step3').classList.remove('hidden');
+      
+      // Configurar fecha mínima como hoy
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('date').setAttribute('min', today);
+      
+      // Configurar hora mínima y máxima
+      document.getElementById('time').setAttribute('min', '10:00');
+      document.getElementById('time').setAttribute('max', '22:00');
+      
+      // Mantener logos visibles
+      hacerLogosVisibles();
+    }
+
+    function backToStep2() {
+      document.getElementById('step3').classList.add('hidden');
+      document.getElementById('step2').classList.remove('hidden');
+      
+      // Al volver, mantener el tema según el local seleccionado
+      const select = document.getElementById('local-select');
+      if (select.value) {
+        cambiarTemaPorLocal(select.value);
+      }
+      
+      hacerLogosVisibles();
+    }
+
+    function backToStep1() {
+      document.getElementById('local-select').value = '';
+      document.getElementById('continue-btn').disabled = true;
+      document.getElementById('continue-btn').classList.add('disabled');
+
+      document.getElementById('step2').classList.add('hidden');
+      document.getElementById('step1').classList.remove('hidden');
+      
+      // Resetear tema a MORADO (por defecto)
+      const body = document.body;
+      const logoParrillita = document.getElementById('logo-parrillita');
+      const logoAnosLocos = document.getElementById('logo-anoslocos');
+
+      body.classList.remove('theme-parrillita', 'theme-anoslocos');
+      logoParrillita.classList.remove('activo');
+      logoAnosLocos.classList.remove('activo');
+      
+      // Mantener logos visibles en primera pantalla
+      hacerLogosVisibles();
+    }
+
+    function backToStep3() {
+      document.getElementById('step4').classList.add('hidden');
+      document.getElementById('step3').classList.remove('hidden');
+      hacerLogosVisibles();
+    }
+
+    // Función para formatear fecha SIN desfase de zona horaria
+    function formatearFechaCompleta(fechaISO) {
+      const fechaParts = reservationData.fecha.split('-');
+      const meses = [
+        'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+        'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'
+      ];
+      const dias = [
+        'domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'
+      ];
+
+      const año = parseInt(fechaParts[0]);
+      const mes = parseInt(fechaParts[1]) - 1;
+      const dia = parseInt(fechaParts[2]);
+
+      // Usar UTC para evitar desfase
+      const fechaObj = new Date(Date.UTC(año, mes, dia));
+      const diaSemana = dias[fechaObj.getUTCDay()];
+      const nombreMes = meses[mes];
+
+      return `${diaSemana}, ${dia} de ${nombreMes} de ${año}`;
+    }
+
+    // Manejar el envío del formulario
+    document.getElementById('reservation-form').addEventListener('submit', function(event) {
+      event.preventDefault();
+      
+      // Obtener los datos del formulario
+      reservationData = {
+        tipo: tipoSeleccionado,
+        local: localSeleccionado,
+        fecha: document.getElementById('date').value,
+        hora: document.getElementById('time').value,
+        personas: document.getElementById('people').value,
+        nombre: document.getElementById('name').value,
+        telefono: document.getElementById('phone').value,
+        fechaCreacion: new Date().toLocaleString('es-ES')
+      };
+      
+      // Validar que todos los campos estén completos
+      for (let key in reservationData) {
+        if (!reservationData[key] && key !== 'fechaCreacion') {
+          alert('Por favor, completa todos los campos del formulario.');
+          return;
+        }
+      }
+      
+      // Mostrar paso de carga
+      document.getElementById('step3').classList.add('hidden');
+      document.getElementById('step5').classList.remove('hidden');
+      
+      // Generar PDF después de un pequeño delay para mostrar la animación
+      setTimeout(() => {
+        generatePDF();
+      }, 500);
+    });
+
+    function generatePDF() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      
+      // Configurar nombre del archivo
+      const nombreSinEspacios = reservationData.nombre.replace(/\s+/g, '_');
+      const telefonoLimpio = reservationData.telefono.replace(/\s+/g, '');
+      pdfFileName = `${nombreSinEspacios}_${telefonoLimpio}.pdf`;
+      
+      // Configurar el documento - Usar colores según el tema
+      const esParrillita = localSeleccionado && localSeleccionado.toLowerCase().includes('parrillita');
+      const esAnosLocos = localSeleccionado && localSeleccionado.toLowerCase().includes('años locos');
+
+      let colorPrimario, colorPrimarioLight;
+
+      if (esParrillita) {
+        colorPrimario = [255, 215, 0];
+        colorPrimarioLight = [255, 228, 77];
+      } else if (esAnosLocos) {
+        colorPrimario = [67, 97, 238];
+        colorPrimarioLight = [108, 140, 255];
+      } else {
+        colorPrimario = [157, 78, 221];
+        colorPrimarioLight = [199, 125, 255];
+      }
+
+      doc.setFontSize(20);
+      doc.setTextColor(colorPrimario[0], colorPrimario[1], colorPrimario[2]);
+      doc.text('CONFIRMACIÓN DE RESERVA', 105, 20, { align: 'center' });
+      
+      // Logo/Encabezado
+      doc.setFontSize(12);
+      doc.setTextColor(colorPrimarioLight[0], colorPrimarioLight[1], colorPrimarioLight[2]);
+      doc.text('La Parrillita de Pepe', 105, 30, { align: 'center' });
+      
+      // Línea separadora
+      doc.setDrawColor(colorPrimario[0], colorPrimario[1], colorPrimario[2]);
+      doc.setLineWidth(0.5);
+      doc.line(20, 35, 190, 35);
+      
+      // Información de la reserva
+      doc.setFontSize(11);
+      doc.setTextColor(0, 0, 0);
+      
+      // Formatear fecha para mostrar
+      const fecha = new Date(reservationData.fecha);
+      const fechaFormateada = fecha.toLocaleDateString('es-ES', { 
+        weekday: 'long', 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric' 
+      });
+      
+      // Tabla de información
+      const tableData = [
+        ['Tipo de Reserva', reservationData.tipo],
+        ['Local', reservationData.local],
+        ['Fecha', fechaFormateada],
+        ['Hora', reservationData.hora],
+        ['Número de Personas', reservationData.personas + (reservationData.personas === '11' ? ' (Más de 10)' : '')],
+        ['Nombre', reservationData.nombre],
+        ['Teléfono', reservationData.telefono],
+        ['Fecha de Creación', reservationData.fechaCreacion],
+        ['Número de Referencia', generarNumeroReferencia()]
+      ];
+      
+      // Usar autoTable para una tabla más profesional
+      doc.autoTable({
+        startY: 50,
+        head: [['Detalle', 'Información']],
+        body: tableData,
+        theme: 'grid',
+        headStyles: { 
+          fillColor: [colorPrimario[0], colorPrimario[1], colorPrimario[2]], 
+          textColor: [255, 255, 255]
+        },
+        styles: { fontSize: 10, cellPadding: 5 },
+        columnStyles: { 
+          0: { fontStyle: 'bold', cellWidth: 70 },
+          1: { cellWidth: 100 }
+        },
+        margin: { left: 20, right: 20 }
+      });
+      
+      // Obtener la posición Y después de la tabla
+      const finalY = doc.lastAutoTable.finalY + 15;
+      
+      // Recordatorio importante
+      doc.setFontSize(10);
+      doc.setTextColor(colorPrimario[0], colorPrimario[1], colorPrimario[2]);
+      doc.setFont(undefined, 'bold');
+      doc.text('⚠️ RECORDATORIO IMPORTANTE', 20, finalY);
+
+      doc.setFontSize(9);
+      doc.setTextColor(0, 0, 0);
+      doc.setFont(undefined, 'normal');
+      const reminderText = 'Después de la hora acordada cuenta con 5 minutos de gracia, de no estar se procederá a eliminar la reserva.';
+      doc.text(reminderText, 20, finalY + 8, { maxWidth: 170 });
+      
+      // Información de contacto
+      doc.setFontSize(8);
+      doc.setTextColor(100, 100, 100);
+      doc.text('Para consultas o modificaciones contactar al WhatsApp: 50661781454', 105, 280, { align: 'center' });
+      
+      // Guardar PDF como blob
+      pdfBlob = doc.output('blob');
+      
+      // Mostrar resumen en el paso 4
+      showReservationSummary();
+      
+      // Mostrar vista previa del PDF
+      showPDFPreview();
+      
+      // Mostrar nombre del archivo
+      document.getElementById('pdf-filename').textContent = pdfFileName;
+      
+      // Ir al paso 4
+      document.getElementById('step5').classList.add('hidden');
+      document.getElementById('step4').classList.remove('hidden');
+    }
+
+    function generarNumeroReferencia() {
+      const fecha = new Date();
+      const timestamp = fecha.getTime().toString().slice(-6);
+      const random = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
+      return `RES-${timestamp}${random}`;
+    }
+
+    function showPDFPreview() {
+      const previewDiv = document.getElementById('pdf-preview-content');
+      const esParrillita = reservationData.local && reservationData.local.toLowerCase().includes('parrillita');
+      const esAnosLocos = reservationData.local && reservationData.local.toLowerCase().includes('años locos');
+
+      let colorBorde, colorTexto, colorFondo;
+
+      if (esParrillita) {
+        colorBorde = '#ffd700';
+        colorTexto = '#ffd700';
+        colorFondo = '#fff9e6';
+      } else if (esAnosLocos) {
+        colorBorde = '#4361ee';
+        colorTexto = '#4361ee';
+        colorFondo = '#e6ecff';
+      } else {
+        colorBorde = '#9d4edd';
+        colorTexto = '#9d4edd';
+        colorFondo = '#f8f0ff';
+      }
+
+      previewDiv.innerHTML = `
+        <div style="background: white; color: black; padding: 15px; border-radius: 5px; font-family: Arial, sans-serif; border: 2px solid ${colorBorde}; box-shadow: 0 0 10px ${colorBorde};">
+          <h4 style="color: ${colorTexto}; margin-top: 0; text-align: center; font-weight: bold;">CONFIRMACIÓN DE RESERVA</h4>
+          <p style="color: ${colorTexto}; text-align: center; font-weight: bold; text-shadow: 0 0 5px ${colorBorde}50;">La Parrillita de Pepe</p>
+          <hr style="border-color: ${colorBorde}; box-shadow: 0 0 5px ${colorBorde};">
+          
+          <div style="margin-top: 15px;">
+            <p><strong>Tipo de Reserva:</strong> ${reservationData.tipo}</p>
+            <p><strong>Local:</strong> ${reservationData.local}</p>
+            <p><strong>Fecha:</strong> ${reservationData.fecha}</p>
+            <p><strong>Hora:</strong> ${reservationData.hora}</p>
+            <p><strong>Personas:</strong> ${reservationData.personas}${reservationData.personas === '11' ? ' (Más de 10)' : ''}</p>
+            <p><strong>Nombre:</strong> ${reservationData.nombre}</p>
+            <p><strong>Teléfono:</strong> ${reservationData.telefono}</p>
+          </div>
+          
+          <div style="background: ${colorFondo}; padding: 10px; border-left: 3px solid ${colorBorde}; margin-top: 15px; border-radius: 3px;">
+            <p style="margin: 0; font-size: 12px;">
+              <strong style="color: ${colorTexto};">⚠️ Recordatorio:</strong> Después de la hora acordada cuenta con 5 minutos de gracia, de no estar se procederá a eliminar la reserva.
+            </p>
+          </div>
+          
+          <p style="font-size: 10px; color: #666; text-align: center; margin-top: 15px;">
+            Para consultas: WhatsApp 50661781454
+          </p>
+        </div>
+      `;
+    }
+
+    // Mostrar resumen de la reserva
+    function showReservationSummary() {
+      const summaryDiv = document.getElementById('reservation-summary');
+      
+      // Formatear fecha para mostrar
+      const fecha = new Date(reservationData.fecha);
+      const opcionesFecha = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+      const fechaFormateada = fecha.toLocaleDateString('es-ES', opcionesFecha);
+      
+      summaryDiv.innerHTML = `
+        <div class="summary-item">
+          <span class="summary-label">Local:</span>
+          <span class="summary-value">${reservationData.local}</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Fecha:</span>
+          <span class="summary-value">${fechaFormateada}</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Hora:</span>
+          <span class="summary-value">${reservationData.hora}</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Personas:</span>
+          <span class="summary-value">${reservationData.personas}${reservationData.personas === '11' ? ' (Más de 10)' : ''}</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Nombre:</span>
+          <span class="summary-value">${reservationData.nombre}</span>
+        </div>
+      `;
+    }
+
+    // Enviar PDF por WhatsApp
+    function sendPDFToWhatsApp() {
+      if (!pdfBlob) {
+        alert('Error: No se ha generado el PDF. Por favor, intenta nuevamente.');
+        return;
+      }
+
+      // Formatear fecha DD/MM/YYYY para WhatsApp
+      const fechaParts = reservationData.fecha.split('-');
+      const fechaFormateada = `${fechaParts[2]}/${fechaParts[1]}/${fechaParts[0]}`;
+
+      const mensajeInicial = `🥩 *LA PARRILLITA DE PEPE* 🔥\n\n*RESERVA CONFIRMADA*\n\n📋 *Resumen de Reserva:*\n📍 *Local:* ${reservationData.local}\n📅 *Fecha:* ${fechaFormateada}\n⏰ *Hora:* ${reservationData.hora}\n👥 *Personas:* ${reservationData.personas}${reservationData.personas === '11' ? ' (Más de 10)' : ''}\n👤 *Nombre:* ${reservationData.nombre}\n\nPor favor, confirma mi reserva. Adjunto el comprobante PDF.`;
+
+      const urlWhatsApp = `https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(mensajeInicial)}`;
+      
+      const whatsappWindow = window.open(urlWhatsApp, '_blank');
+      
+      downloadPDF();
+
+      setTimeout(() => {
+        alert('✅ PDF generado con éxito\n\n📱 *Instrucciones para enviar:*\n1. El PDF se ha descargado a tu dispositivo\n2. En WhatsApp, adjunta el PDF manualmente\n3. Envía el archivo para completar tu reserva\n\n📄 *Nombre del archivo:* ' + pdfFileName);
+      }, 1000);
+    }
+
+    function downloadPDF() {
+      const url = URL.createObjectURL(pdfBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = pdfFileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // Configurar fecha mínima al cargar la página
+    document.addEventListener('DOMContentLoaded', function() {
+      const today = new Date().toISOString().split('T')[0];
+      if (document.getElementById('date')) {
+        document.getElementById('date').setAttribute('min', today);
+      }
+      
+      // Hacer logos más visibles desde el inicio
+      hacerLogosVisibles();
+    });
+  </script>
+
+</body>
+</html>
